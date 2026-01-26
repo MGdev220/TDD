@@ -11,6 +11,14 @@ public class Cart {
     // Stockage : Map<Couple, Quantité>
     private final Map<ItemKey, Integer> items;
 
+
+    // --- [NOUVEAU CODE ATELIER 2]
+    // Record pour les promos
+    private record Promo(String code, String reference, int percent, double minPrice) {}
+    // Stockage des promos
+    private final Map<String, Promo> availablePromos = new HashMap<>();
+    private final Set<String> activePromos = new HashSet<>();
+
     public Cart() {
         this.items = new HashMap<>();
     }
@@ -19,7 +27,10 @@ public class Cart {
      * Ajoute une quantité d'un produit au panier.
      */
     public void addItem(String reference, double price, int quantity) {
+        validateInput(reference, price, quantity);
 
+        ItemKey key = new ItemKey(reference, price);
+        this.items.merge(key, quantity, Integer::sum);
     }
 
     /**

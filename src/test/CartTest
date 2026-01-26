@@ -111,4 +111,9 @@ class CartTest {
         cart.addItem("Ordi", 1000.0, 2);
         assertEquals(2000.0, cart.getCoupleAmount("Ordi", 1000.0), 0.001);
     }
+
+    @Test
+    void testActivateUnknownPromoReturnsFalse() {
+        assertFalse(cart.activatePromo("CODE_INEXISTANT"));
+    }
 }
