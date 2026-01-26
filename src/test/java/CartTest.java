@@ -122,4 +122,20 @@ class CartTest {
     void testActivateUnknownPromoReturnsFalse() {
         assertFalse(cart.activatePromo("CODE_INEXISTANT"));
     }
+
+    @Test
+    void testApplyPromoPercentage() {
+        // 1 produit à 100.0
+        cart.addItem("Ecran", 100.0, 1);
+
+        // On enregistre : Code "NOEL10", sur "Ecran", 10% de remise
+        cart.addPromo("NOEL10", "Ecran", 10);
+
+        // On active
+        boolean activated = cart.activatePromo("NOEL10");
+
+        assertTrue(activated, "Le code devrait s'activer");
+        // 100 - 10% = 90
+        assertEquals(90.0, cart.getTotalAmount(), 0.001);
+    }
 }
