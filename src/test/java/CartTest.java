@@ -125,15 +125,16 @@ class CartTest {
 
     @Test
     void testApplyPromoPercentage() {
-        // 1 produit à 100.0
-        cart.addItem("Ecran", 100.0, 1);
-
-        // On enregistre : Code "NOEL10", sur "Ecran", 10% de remise
+        // 1. D'abord on enregistre la promo (car la référence ne doit pas être dans le panier)
         cart.addPromo("NOEL10", "Ecran", 10);
 
-        // On active
+        // 2. Ensuite on ajoute le produit
+        cart.addItem("Ecran", 100.0, 1);
+
+        // 3. Enfin on active le code
         boolean activated = cart.activatePromo("NOEL10");
 
+        // Assert
         assertTrue(activated, "Le code devrait s'activer");
         // 100 - 10% = 90
         assertEquals(90.0, cart.getTotalAmount(), 0.001);

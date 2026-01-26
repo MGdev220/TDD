@@ -22,10 +22,27 @@ public class Cart {
     public Cart() {
         this.items = new HashMap<>();
     }
+    public void addPromo(String code, String reference, int percent) {
+        // Vérifier si ref déjà dans panier (contrainte énoncé)
+        boolean refExists = items.keySet().stream().anyMatch(k -> k.reference().equals(reference));
+        if (refExists) throw new IllegalArgumentException("Impossible d'ajouter une promo sur un produit déjà dans le panier");
 
+        availablePromos.put(code, new Promo(code, reference, percent, 0.0));
+    }
     // Dans Cart.java
     public boolean activatePromo(String code) {
-        return false; // Implémentation naïve suffisante pour le moment
+        if (!availablePromos.containsKey(code)) return false;
+
+        // Vérification doublon référence : on ne peut pas activer 2 codes pour la même ref
+        Promo newPromo = availablePromos.get(code);
+        boolean refAlreadyDiscounted = activePromos.stream()
+                .map(availablePromos::get)
+                .anyMatch(p -> p.reference().equals(newPromo.reference()));
+
+        if (refAlreadyDiscounted) return false;
+
+        activePromos.add(code);
+        return true;
     }
 
     /**
@@ -89,9 +106,25 @@ public class Cart {
      * Retourne le montant total du panier.
      */
     public double getTotalAmount() {
-        return items.entrySet().stream()
-                .mapToDouble(entry -> entry.getKey().price() * entry.getValue())
-                .sum();
+        double total = 0.0;
+        for (var entry : items.entrySet()) {
+            ItemKey key = entry.getKey();
+            int quantity = entry.getValue();
+            double lineAmount = key.price() * quantity;
+
+            // Chercher si une promo active s'applique à cette référence
+            double discountRate = 0.0;
+            for (String promoCode : activePromos) {
+                Promo p = availablePromos.get(promoCode);
+                if (p.reference().equals(key.reference())) {
+                    discountRate = p.percent() / 100.0;
+                    break;
+                }
+            }
+
+            total += lineAmount * (1.0 - discountRate);
+        }
+        return total;
     }
 
     /**
