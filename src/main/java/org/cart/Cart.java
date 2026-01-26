@@ -23,6 +23,11 @@ public class Cart {
         this.items = new HashMap<>();
     }
 
+    // Dans Cart.java
+    public boolean activatePromo(String code) {
+        return false; // Implémentation naïve suffisante pour le moment
+    }
+
     /**
      * Ajoute une quantité d'un produit au panier.
      */
