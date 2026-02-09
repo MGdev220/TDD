@@ -52,7 +52,7 @@ class CartTest {
 
     @Test
     void testRemoveItemHighestPriceFirst() {
-        // Arrange : Cas critique de l'énoncé
+        //  Cas critique de l'énoncé
         // On a des stylos chers (Gold) et des stylos pas chers (Silver)
         cart.addItem("Stylo", 100.0, 2); // Valeur 200
         cart.addItem("Stylo", 10.0, 10); // Valeur 100

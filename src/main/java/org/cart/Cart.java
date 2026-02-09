@@ -5,16 +5,17 @@ import java.util.stream.Collectors;
 
 public class Cart {
 
-    // Clé composite pour garantir l'unicité du couple Référence/Prix
+
     private record ItemKey(String reference, double price) {}
 
-    // Stockage : Map<Couple, Quantité>
+
     private final Map<ItemKey, Integer> items;
+    public enum PromoType { PERCENT, BUY_N_GET_1 }
 
 
     // --- [NOUVEAU CODE ATELIER 2]
     // Record pour les promos
-    private record Promo(String code, String reference, int percent, double minPrice) {}
+    private record Promo(String code, String reference, PromoType buyNGet1, int percent, double minPrice) {}
     // Stockage des promos
     private final Map<String, Promo> availablePromos = new HashMap<>();
     private final Set<String> activePromos = new HashSet<>();
@@ -22,18 +23,18 @@ public class Cart {
     public Cart() {
         this.items = new HashMap<>();
     }
+
     public void addPromo(String code, String reference, int percent) {
         // Vérifier si ref déjà dans panier (contrainte énoncé)
         boolean refExists = items.keySet().stream().anyMatch(k -> k.reference().equals(reference));
         if (refExists) throw new IllegalArgumentException("Impossible d'ajouter une promo sur un produit déjà dans le panier");
 
-        availablePromos.put(code, new Promo(code, reference, percent, 0.0));
+        availablePromos.put(code, new Promo(code, reference, PromoType.BUY_N_GET_1, percent, 0.0));
     }
-    // Dans Cart.java
     public boolean activatePromo(String code) {
         if (!availablePromos.containsKey(code)) return false;
 
-        // Vérification doublon référence : on ne peut pas activer 2 codes pour la même ref
+        //  on ne peut pas activer 2 codes pour la même ref
         Promo newPromo = availablePromos.get(code);
         boolean refAlreadyDiscounted = activePromos.stream()
                 .map(availablePromos::get)
@@ -187,4 +188,6 @@ public class Cart {
             throw new IllegalArgumentException("La quantité doit être un entier positif non nul.");
         }
     }
+
+
 }

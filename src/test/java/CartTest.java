@@ -37,11 +37,11 @@ class CartTest {
 
     @Test
     void testAddItemUpdatesQuantityForSameCouple() {
-        // Arrange
+
         cart.addItem("Stylo", 2.0, 5);
-        // Act
+
         cart.addItem("Stylo", 2.0, 3); // Même ref, même prix
-        // Assert
+
         assertEquals(8, cart.getTotalQuantity("Stylo", 2.0));
     }
 
@@ -57,8 +57,8 @@ class CartTest {
 
     @Test
     void testRemoveItemHighestPriceFirst() {
-        // Arrange : Cas critique de l'énoncé
-        // On a des stylos chers (Gold) et des stylos pas chers (Silver)
+
+
         cart.addItem("Stylo", 100.0, 2); // Valeur 200
         cart.addItem("Stylo", 10.0, 10); // Valeur 100
         // Total stylos : 12, Valeur Totale : 300
@@ -70,13 +70,13 @@ class CartTest {
         // Assert
         assertEquals(9, cart.getTotalQuantity("Stylo")); // 12 - 3
 
-        // Il ne doit rester AUCUN stylo à 100.0
+
         assertEquals(0, cart.getTotalQuantity("Stylo", 100.0));
 
-        // Il doit rester 9 stylos à 10.0
+
         assertEquals(9, cart.getTotalQuantity("Stylo", 10.0));
 
-        // Valeur restante : 9 * 10 = 90
+
         assertEquals(90.0, cart.getTotalAmount(), 0.001);
     }
 
@@ -125,18 +125,20 @@ class CartTest {
 
     @Test
     void testApplyPromoPercentage() {
-        // 1. D'abord on enregistre la promo (car la référence ne doit pas être dans le panier)
+
         cart.addPromo("NOEL10", "Ecran", 10);
 
-        // 2. Ensuite on ajoute le produit
+
         cart.addItem("Ecran", 100.0, 1);
 
-        // 3. Enfin on active le code
+
         boolean activated = cart.activatePromo("NOEL10");
 
-        // Assert
+
         assertTrue(activated, "Le code devrait s'activer");
-        // 100 - 10% = 90
+
         assertEquals(90.0, cart.getTotalAmount(), 0.001);
     }
+
+
 }
