@@ -139,6 +139,17 @@ class CartTest {
 
         assertEquals(90.0, cart.getTotalAmount(), 0.001);
     }
+    @Test
+    void testAddBuyNGet1FreePromo() {
+        // On veut une promo : 2 achetés, le 3ème offert sur les "Cahiers"
+        cart.addPromoBuyNGet1("CAHIER3POUR2", "Cahier", 2);
+
+        // Vérification basique que ça ne plante pas et que c'est activable
+        cart.addItem("Cahier", 5.0, 3);
+        boolean activated = cart.activatePromo("CAHIER3POUR2");
+
+        assertTrue(activated);
+    }
 
 
 }
