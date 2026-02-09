@@ -189,5 +189,11 @@ public class Cart {
         }
     }
 
+    public void addPromoBuyNGet1(String code, String reference, int quantityRequired) {
+        boolean refExists = items.keySet().stream().anyMatch(k -> k.reference().equals(reference));
+        if (refExists) throw new IllegalArgumentException("Produit déjà présent");
 
+        // On stocke avec le type BUY_N_GET_1
+        availablePromos.put(code, new Promo(code, reference, PromoType.BUY_N_GET_1, quantityRequired, 0.0));
+    }
 }
