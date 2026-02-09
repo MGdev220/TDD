@@ -171,5 +171,24 @@ class CartTest {
         assertEquals(15.0, cart.getTotalAmount(), 0.001);
     }
 
+    @Test
+    void testCumulatePromos() {
+        // 2 achetés 1 offert
+        cart.addPromoBuyNGet1("3POUR2", "Livre", 2);
+        // ET -10% sur le reste
+        cart.addPromo("SOLDE10", "Livre", 10);
+
+        cart.addItem("Livre", 10.0, 3); // Total brut 30.0
+
+        cart.activatePromo("3POUR2");
+        cart.activatePromo("SOLDE10");
+
+        // Calcul attendu :
+        // 1. Lot : 3 livres -> 1 gratuit. Reste à payer : 2 * 10.0 = 20.0
+        // 2. Pourcentage : 20.0 - 10% = 18.0
+
+        assertEquals(18.0, cart.getTotalAmount(), 0.001);
+    }
+
 
 }
