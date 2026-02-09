@@ -151,5 +151,25 @@ class CartTest {
         assertTrue(activated);
     }
 
+    @Test
+    void testBuy2Get1FreeAppliesToCheapest() {
+        // Arrange
+        cart.addPromoBuyNGet1("PROMO_STYLO", "Stylo", 2); // 2 achetés = 1 offert
+
+        // On ajoute 3 stylos avec des prix différents
+        cart.addItem("Stylo", 10.0, 1); // Cher
+        cart.addItem("Stylo", 5.0, 2);  // Pas cher
+        // Total articles : 3.
+        // Prix total brut : 10 + 5 + 5 = 20.
+        // Promo : pour chaque lot de 3 (2+1), le moins cher (5.0) est offert.
+        // Attendu : 20 - 5 = 15.
+
+        // Act
+        cart.activatePromo("PROMO_STYLO");
+
+        // Assert
+        assertEquals(15.0, cart.getTotalAmount(), 0.001);
+    }
+
 
 }

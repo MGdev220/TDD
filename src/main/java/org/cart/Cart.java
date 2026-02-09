@@ -15,7 +15,7 @@ public class Cart {
 
     // --- [NOUVEAU CODE ATELIER 2]
     // Record pour les promos
-    private record Promo(String code, String reference, PromoType buyNGet1, int percent, double minPrice) {}
+    private record Promo(String code, String reference, PromoType type, double value, double minPrice) {}
     // Stockage des promos
     private final Map<String, Promo> availablePromos = new HashMap<>();
     private final Set<String> activePromos = new HashSet<>();
@@ -24,12 +24,17 @@ public class Cart {
         this.items = new HashMap<>();
     }
 
-    public void addPromo(String code, String reference, int percent) {
-        // Vérifier si ref déjà dans panier (contrainte énoncé)
+    public void addPromo(String code, String reference, int percent, double minPrice) {
         boolean refExists = items.keySet().stream().anyMatch(k -> k.reference().equals(reference));
         if (refExists) throw new IllegalArgumentException("Impossible d'ajouter une promo sur un produit déjà dans le panier");
 
-        availablePromos.put(code, new Promo(code, reference, PromoType.BUY_N_GET_1, percent, 0.0));
+        // Correction : On utilise PromoType.PERCENT et on passe 'percent' dans le champ 'value'
+        availablePromos.put(code, new Promo(code, reference, PromoType.PERCENT, percent, minPrice));
+    }
+
+    // Surcharge pour garder la compatibilité avec tes tests existants
+    public void addPromo(String code, String reference, int percent) {
+        addPromo(code, reference, percent, 0.0);
     }
     public boolean activatePromo(String code) {
         if (!availablePromos.containsKey(code)) return false;
@@ -107,27 +112,61 @@ public class Cart {
      * Retourne le montant total du panier.
      */
     public double getTotalAmount() {
-        double total = 0.0;
+        // Construction de la map "plate" (Reference -> Liste de prix)
+        Map<String, List<Double>> allItemsByRef = new HashMap<>();
         for (var entry : items.entrySet()) {
-            ItemKey key = entry.getKey();
-            int quantity = entry.getValue();
-            double lineAmount = key.price() * quantity;
+            String ref = entry.getKey().reference();
+            double price = entry.getKey().price();
+            int qty = entry.getValue();
+            allItemsByRef.computeIfAbsent(ref, k -> new ArrayList<>())
+                    .addAll(Collections.nCopies(qty, price));
+        }
 
-            // Chercher si une promo active s'applique à cette référence
-            double discountRate = 0.0;
-            for (String promoCode : activePromos) {
-                Promo p = availablePromos.get(promoCode);
-                if (p.reference().equals(key.reference())) {
-                    discountRate = p.percent() / 100.0;
-                    break;
+        return allItemsByRef.entrySet().stream()
+                .mapToDouble(e -> calculateReferenceTotal(e.getKey(), e.getValue()))
+                .sum();
+    }
+
+    private double calculateReferenceTotal(String reference, List<Double> prices) {
+        prices.sort(Collections.reverseOrder()); // Plus cher en premier
+
+        Promo percentPromo = findActivePromo(reference, PromoType.PERCENT);
+        Promo batchPromo = findActivePromo(reference, PromoType.BUY_N_GET_1);
+
+        double total = 0.0;
+
+        // Application Promo Lot
+        if (batchPromo != null) {
+            int batchSize = (int) batchPromo.value() + 1;
+            for (int i = 0; i < prices.size(); i++) {
+                // On saute le gratuit (le moins cher du lot courant)
+                if ((i + 1) % batchSize != 0) {
+                    total += prices.get(i);
                 }
             }
-
-            total += lineAmount * (1.0 - discountRate);
+        } else {
+            total = prices.stream().mapToDouble(d -> d).sum();
         }
+
+        // Application Promo Pourcentage (Cumul)
+        if (percentPromo != null) {
+            // Appliquer si au moins un article respecte le prix min (simplification)
+            boolean conditionMet = prices.stream().anyMatch(p -> p >= percentPromo.minPrice());
+            if (conditionMet) {
+                total *= (1.0 - (percentPromo.value() / 100.0));
+            }
+        }
+
         return total;
     }
 
+    private Promo findActivePromo(String reference, PromoType type) {
+        return activePromos.stream()
+                .map(availablePromos::get)
+                .filter(p -> p.reference().equals(reference) && p.type() == type)
+                .findFirst()
+                .orElse(null);
+    }
     /**
      * Liste les références présentes sans doublon.
      */
@@ -193,7 +232,7 @@ public class Cart {
         boolean refExists = items.keySet().stream().anyMatch(k -> k.reference().equals(reference));
         if (refExists) throw new IllegalArgumentException("Produit déjà présent");
 
-        // On stocke avec le type BUY_N_GET_1
+        // Correction : On passe 'quantityRequired' dans le champ 'value'
         availablePromos.put(code, new Promo(code, reference, PromoType.BUY_N_GET_1, quantityRequired, 0.0));
     }
 }
